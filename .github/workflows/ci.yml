@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Run tests
+        run: python -m unittest discover -s tests -v
+      - name: Demo verify clean tree (expected exit code 0)
+        run: python -m fimwatch verify examples/baseline.json --root examples/site --format text
+      - name: Demo baseline then verify (expected exit code 0)
+        run: |
+          python -m fimwatch baseline examples/site -o "${RUNNER_TEMP}/baseline.json"
+          python -m fimwatch verify "${RUNNER_TEMP}/baseline.json" --root examples/site --format json -o "${RUNNER_TEMP}/clean.json"
+          python -c "import json; d=json.load(open('${RUNNER_TEMP}/clean.json')); assert d['summary']['total'] == 0, d['summary']"
+      - name: Demo tampered tree (expected exit code 1)
+        run: |
+          cp -r examples/site "${RUNNER_TEMP}/tampered"
+          printf '\n# tampered by demo\n' >> "${RUNNER_TEMP}/tampered/config/app.conf"
+          echo "new payload" > "${RUNNER_TEMP}/tampered/config/extra.txt"
+          rm "${RUNNER_TEMP}/tampered/docs/readme.txt"
+          chmod 0666 "${RUNNER_TEMP}/tampered/index.html"
+          set +e
+          python -m fimwatch verify examples/baseline.json --root "${RUNNER_TEMP}/tampered" --format text
+          code=$?
+          set -e
+          test "$code" -eq 1
+          set +e
+          python -m fimwatch verify examples/baseline.json --root "${RUNNER_TEMP}/tampered" --format json > "${RUNNER_TEMP}/tampered.json"
+          code=$?
+          set -e
+          test "$code" -eq 1
+          python - <<'PY'
+          import json, os
+          d = json.load(open(os.environ["RUNNER_TEMP"] + "/tampered.json"))
+          ids = {f["rule_id"] for f in d["findings"]}
+          assert {"FIM-001", "FIM-002", "FIM-003", "FIM-004", "FIM-005"} <= ids, ids
+          PY
+      - name: Demo rules listing
+        run: python -m fimwatch rules > /dev/null
