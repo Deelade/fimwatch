@@ -1,0 +1,41 @@
+{
+  "tool": "fimwatch",
+  "version": "1.0.0",
+  "format_version": 1,
+  "algorithm": "sha256",
+  "created": "2026-12-20T03:20:25Z",
+  "include_hidden": false,
+  "ignored_hidden": [],
+  "excludes": [],
+  "entry_count": 4,
+  "entries": [
+    {
+      "path": "config/app.conf",
+      "type": "file",
+      "mode": "0644",
+      "size": 159,
+      "sha256": "33d9ead030261be61786b9dbbcd6a771f6ab1ed1a1c7c9971c655d33141d8194"
+    },
+    {
+      "path": "docs/readme.txt",
+      "type": "file",
+      "mode": "0644",
+      "size": 224,
+      "sha256": "30c394afa34ca4321744bd79790864657bed0215ab3b715b2e58b1c445fbf957"
+    },
+    {
+      "path": "index.html",
+      "type": "file",
+      "mode": "0644",
+      "size": 210,
+      "sha256": "ca0afdbd276061e34a7afe134e8894da5b8c8876c1c0e89e8cc53103148cb79c"
+    },
+    {
+      "path": "scripts/backup.sh",
+      "type": "file",
+      "mode": "0644",
+      "size": 180,
+      "sha256": "15a4b01bc3c8a2f8d8ec20c68b574aae2b37163adf8bc92df97f99a4a50e9b78"
+    }
+  ]
+}
